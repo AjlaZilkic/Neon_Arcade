@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NEON ARCADE</title>
+</head>
+<body>
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+<div class="bg-orb bg-orb-3"></div>
+<div class="bg-grid"></div>
+<canvas id="bg-canvas"></canvas>
+
+<div id="app"></div>
+
+<script type="module" src="/src/main.js"></script>
+
+<script>
+    const cv = document.getElementById('bg-canvas')
+    const ctx = cv.getContext('2d')
+    let W, H, stars = []
+    const resize = () => { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight }
+    const mkStar = () => ({ x:Math.random()*W, y:Math.random()*H, r:Math.random()*1.2+0.2, a:Math.random(), da:(Math.random()-0.5)*0.008, dy:-Math.random()*0.15-0.05 })
+    resize()
+    stars = Array.from({length:120}, mkStar)
+    window.addEventListener('resize', resize)
+    const draw = () => {
+        ctx.clearRect(0,0,W,H)
+        for(const s of stars){
+            s.a+=s.da; if(s.a<=0)s.da=Math.abs(s.da); if(s.a>=1)s.da=-Math.abs(s.da)
+            s.y+=s.dy; if(s.y<0){s.y=H;s.x=Math.random()*W}
+            ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2)
+            ctx.fillStyle=`rgba(0,245,255,${s.a*0.6})`; ctx.fill()
+        }
+        requestAnimationFrame(draw)
+    }
+    draw()
+</script>
+</body>
+</html>
